@@ -1,6 +1,6 @@
 # AWS Two-Tier Architecture Deployment
 
-## Task Overview
+## 📌 Task Overview
 This project demonstrates how to deploy a secure **two-tier architecture** on AWS. 
 
 We isolate our database from the internet while keeping our web application accessible to users by using:
@@ -16,7 +16,7 @@ We isolate our database from the internet while keeping our web application acce
 
 ---
 
-## Architecture Layout
+## 🏗️ Architecture Layout
 
 The application is split into two layers to ensure the database has no direct public exposure:
 
@@ -68,20 +68,11 @@ Restricts access strictly to the application tier.
 ### 2. Application Server (Node.js + Nginx)
 * **Subnet:** Public Subnet (`10.0.2.0/24`)
 * **Private IP:** `10.0.2.124`
-* **Bootstrap Script (User Data):**
-  Pass this script in the EC2 configuration under **Advanced Details > User Data** to configure the database connection string automatically on startup:
+* **Configuration:** Node.js app connects dynamically to the MongoDB instance via environment variables utilizing the database's private IP.
 
-```bash
-#!/bin/bash
-# Update system packages
-sudo apt-get update -y
+---
 
-# Configure environment variable pointing to the Database VM's Private IP
-export DB_HOST="mongodb://10.0.3.93:27017/posts"
-echo "export DB_HOST=\"mongodb://10.0.3.93:27017/posts\"" >> ~/.bashrc
-
-# Start the application using PM2
-cd /home/ubuntu/app
-pm2 stop all || true
-pm2 start app.js --update-env
-sudo systemctl restart nginx
+## ✅ Final Verification
+* **App Access:** Paste the Application EC2 public IP into your browser. The page should load successfully.
+* **DB Connection:** Verify that data (such as posts or entries) reads from and writes to the MongoDB instance.
+* **Database Isolation:** Verify that you **cannot** connect to the MongoDB private instance from your local terminal.
